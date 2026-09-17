@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Laboratorio de Comandos Ubuntu Server</title>
+
+<style>
+    *{
+        box-sizing:border-box;
+        margin:0;
+        padding:0;
+    }
+
+    body{
+        font-family:Arial, Helvetica, sans-serif;
+        background:#f4f6f9;
+        color:#1f2937;
+    }
+
+    header{
+        background:#0f2f57;
+        color:white;
+        padding:24px;
+        text-align:center;
+    }
+
+    header h1{
+        margin-bottom:8px;
+        font-size:2rem;
+    }
+
+    header p{
+        opacity:.9;
+    }
+
+    .contenedor{
+        width:min(1500px,96%);
+        margin:20px auto;
+    }
+
+    .panel{
+        background:white;
+        border:1px solid #d7e0ea;
+        border-radius:14px;
+        box-shadow:0 5px 15px rgba(0,0,0,.06);
+        padding:20px;
+        margin-bottom:18px;
+    }
+
+    .panel h2{
+        color:#0f2f57;
+        margin-bottom:16px;
+    }
+
+    /* =========================
+       CONFIGURACIÓN
+    ========================= */
+
+    .config-grid{
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:15px;
+    }
+
+    .campo{
+        display:flex;
+        flex-direction:column;
+        gap:6px;
+    }
+
+    .campo label{
+        font-weight:bold;
+        color:#334155;
+    }
+
+    .campo input,
+    .campo select{
+        padding:10px;
+        border:1px solid #cbd5e1;
+        border-radius:8px;
+        font-size:1rem;
+    }
+
+    .btn-principal{
+        margin-top:18px;
+        width:100%;
+        padding:13px;
+        border:none;
+        border-radius:8px;
+        background:#0f6fc6;
+        color:white;
+        font-size:1rem;
+        cursor:pointer;
+        font-weight:bold;
+    }
+
+    .btn-principal:hover{
+        background:#095da9;
+    }
+
+    /* =========================
+       LABORATORIO
+    ========================= */
+
+    #laboratorio{
+        display:none;
+    }
+
+    .lab-grid{
+        display:grid;
+        grid-template-columns:300px 1fr 300px;
+        gap:18px;
+        align-items:start;
+    }
+
+    /* =========================
+       COMANDOS
+    ========================= */
+
+    .lista-comandos{
+        display:flex;
+        flex-direction:column;
+        gap:9px;
+    }
+
+    .comando-btn{
+        text-align:left;
+        border:1px solid #d6e1ed;
+        background:#f8fbff;
+        padding:11px;
+        border-radius:8px;
+        cursor:pointer;
+        transition:.2s;
+    }
+
+    .comando-btn:hover{
+        background:#e8f3ff;
+        border-color:#4f8fce;
+    }
+
+    .comando-btn strong{
+        display:block;
+        color:#0f2f57;
+        font-family:monospace;
+        font-size:1rem;
+        margin-bottom:3px;
+    }
+
+    .comando-btn span{
+        font-size:.84rem;
+        color:#64748b;
+    }
+
+    /* =========================
+       INFO COMANDO
+    ========================= */
+
+    .info-comando{
+        background:#eef6ff;
+        border-left:5px solid #0f6fc6;
+        border-radius:8px;
+        padding:15px;
+        margin-bottom:14px;
+        min-height:105px;
+    }
+
+    .info-comando h3{
+        color:#0f2f57;
+        margin-bottom:8px;
+        font-family:monospace;
+    }
+
+    .info-comando p{
+        line-height:1.5;
+    }
+
+    .sugerencia{
+        margin-top:8px;
+        color:#475569;
+        font-size:.9rem;
+    }
+
+    /* =========================
+       TERMINAL
+    ========================= */
+
+    .terminal{
+        background:#10161d;
+        color:#e2e8f0;
+        border-radius:10px;
+        overflow:hidden;
+        min-height:470px;
+        display:flex;
+        flex-direction:column;
+    }
+
+    .terminal-bar{
+        background:#222b35;
+        padding:10px 14px;
+        color:#cbd5e1;
+        font-size:.9rem;
+        border-bottom:1px solid #3a4450;
+    }
+
+    #terminalSalida{
+        padding:15px;
+        flex:1;
+        overflow-y:auto;
+        max-height:430px;
+        font-family:"Courier New", monospace;
+        font-size:.94rem;
+        line-height:1.45;
+        white-space:pre-wrap;
+    }
+
+    .terminal-linea{
+        display:flex;
+        align-items:center;
+        gap:6px;
+        padding:0 15px 15px 15px;
+        font-family:"Courier New", monospace;
+    }
+
+    #prompt{
+        color:#75d68f;
+        font-weight:bold;
+        white-space:nowrap;
+    }
+
+    #entradaComando{
+        flex:1;
+        border:none;
+        outline:none;
+        background:transparent;
+        color:white;
+        font-family:"Courier New", monospace;
+        font-size:.95rem;
+    }
+
+    .respuesta{
+        color:#d9e2ec;
+    }
+
+    .error{
+        color:#ff8a8a;
+    }
+
+    .exito{
+        color:#86efac;
+    }
+
+    /* =========================
+       RETOS
+    ========================= */
+
+    .reto{
+        border:1px solid #dbe4ee;
+        border-radius:9px;
+        padding:12px;
+        margin-bottom:10px;
+        background:#fafcff;
+    }
+
+    .reto h4{
+        color:#0f2f57;
+        margin-bottom:5px;
+    }
+
+    .reto p{
+        font-size:.9rem;
+        line-height:1.4;
+        color:#475569;
+    }
+
+    .reto-completo{
+        background:#edf9f0;
+        border-color:#77bd85;
+    }
+
+    .estado-reto{
+        font-size:.82rem;
+        margin-top:6px;
+        font-weight:bold;
+        color:#64748b;
+    }
+
+    .reto-completo .estado-reto{
+        color:#23813a;
+    }
+
+    /* =========================
+       ESTADO SERVIDOR
+    ========================= */
+
+    .server-info{
+        display:flex;
+        flex-wrap:wrap;
+        gap:10px;
+        margin-bottom:15px;
+    }
+
+    .badge{
+        background:#eef3f8;
+        border:1px solid #d6e0eb;
+        border-radius:20px;
+        padding:7px 12px;
+        font-size:.86rem;
+    }
+
+    .online{
+        color:#16803b;
+        font-weight:bold;
+    }
+
+    .offline{
+        color:#b91c1c;
+        font-weight:bold;
+    }
+
+    .btn-reset{
+        border:none;
+        border-radius:7px;
+        padding:8px 12px;
+        background:#64748b;
+        color:white;
+        cursor:pointer;
+    }
+
+    .btn-reset:hover{
+        background:#475569;
+    }
+
+    @media(max-width:1050px){
+        .lab-grid{
+            grid-template-columns:1fr;
+        }
+
+        .config-grid{
+            grid-template-columns:1fr 1fr;
+        }
+    }
+
+    @media(max-width:650px){
+        .config-grid{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Laboratorio Interactivo de Ubuntu Server</h1>
+    <p>Aprende a consultar y reconocer un sistema Linux mediante comandos básicos.</p>
+</header>
+
+<div class="contenedor">
+
+    <!-- =====================================
+         CONFIGURACIÓN INICIAL
+    ====================================== -->
+
+    <section class="panel" id="configPanel">
+
+        <h2>1. Configura tu servidor simulado</h2>
+
+        <div class="config-grid">
+
+            <div class="campo">
+                <label>Nombre de usuario</label>
+                <input id="usuario" value="alumno">
+            </div>
+
+            <div class="campo">
+                <label>Nombre del servidor</label>
+                <input id="servidor" value="server-so">
+            </div>
+
+            <div class="campo">
+                <label>Memoria RAM</label>
+                <select id="ram">
+                    <option value="2">2 GB</option>
+                    <option value="4" selected>4 GB</option>
+                    <option value="8">8 GB</option>
+                    <option value="16">16 GB</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label>Disco principal</label>
+                <select id="disco">
+                    <option value="20">20 GB</option>
+                    <option value="25" selected>25 GB</option>
+                    <option value="40">40 GB</option>
+                    <option value="60">60 GB</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label>Dirección IPv4</label>
+                <input id="ip" value="10.0.2.15">
+            </div>
+
+            <div class="campo">
+                <label>Conectividad</label>
+                <select id="internet">
+                    <option value="si" selected>Conectado a Internet</option>
+                    <option value="no">Sin conexión a Internet</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button class="btn-principal" id="iniciarServidor">
+            Iniciar Ubuntu Server
+        </button>
+
+    </section>
+
+
+    <!-- =====================================
+         LABORATORIO
+    ====================================== -->
+
+    <section id="laboratorio">
+
+        <div class="panel">
+
+            <div class="server-info">
+
+                <span class="badge">
+                    Usuario: <strong id="infoUsuario"></strong>
+                </span>
+
+                <span class="badge">
+                    Servidor: <strong id="infoServidor"></strong>
+                </span>
+
+                <span class="badge">
+                    RAM: <strong id="infoRam"></strong>
+                </span>
+
+                <span class="badge">
+                    Disco: <strong id="infoDisco"></strong>
+                </span>
+
+                <span class="badge">
+                    IP: <strong id="infoIp"></strong>
+                </span>
+
+                <span class="badge" id="infoInternet"></span>
+
+                <button class="btn-reset" id="reiniciar">
+                    Reiniciar laboratorio
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="lab-grid">
+
+            <!-- ===============================
+                 CATÁLOGO
+            ================================ -->
+
+            <section class="panel">
+
+                <h2>Comandos</h2>
+
+                <div class="lista-comandos">
+
+                    <button class="comando-btn"
+                        data-command="whoami">
+                        <strong>whoami</strong>
+                        <span>Usuario actual</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="hostname">
+                        <strong>hostname</strong>
+                        <span>Nombre del servidor</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="pwd">
+                        <strong>pwd</strong>
+                        <span>Directorio actual</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="ls">
+                        <strong>ls</strong>
+                        <span>Contenido del directorio</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="ls -la">
+                        <strong>ls -la</strong>
+                        <span>Archivos, incluidos ocultos</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="cat /etc/os-release">
+                        <strong>cat /etc/os-release</strong>
+                        <span>Información de Ubuntu</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="uname -r">
+                        <strong>uname -r</strong>
+                        <span>Versión del kernel</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="free -h">
+                        <strong>free -h</strong>
+                        <span>Memoria RAM</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="lsblk">
+                        <strong>lsblk</strong>
+                        <span>Discos y particiones</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="ip addr">
+                        <strong>ip addr</strong>
+                        <span>Interfaces de red</span>
+                    </button>
+
+                    <button class="comando-btn"
+                        data-command="ping -c 4 google.com">
+                        <strong>ping -c 4 google.com</strong>
+                        <span>Comprobar conectividad</span>
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- ===============================
+                 TERMINAL
+            ================================ -->
+
+            <section class="panel">
+
+                <div class="info-comando">
+
+                    <h3 id="tituloComando">
+                        Selecciona un comando
+                    </h3>
+
+                    <p id="descripcionComando">
+                        Selecciona uno de los comandos del catálogo para conocer su función.
+                    </p>
+
+                    <div class="sugerencia" id="sugerenciaComando">
+                        Después escríbelo manualmente en la terminal.
+                    </div>
+
+                </div>
+
+
+                <div class="terminal">
+
+                    <div class="terminal-bar">
+                        Ubuntu Server 24.04 LTS — Terminal simulada
+                    </div>
+
+                    <div id="terminalSalida"></div>
+
+                    <div class="terminal-linea">
+
+                        <span id="prompt"></span>
+
+                        <input
+                            id="entradaComando"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="Escribe un comando..."
+                        >
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ===============================
+                 RETOS
+            ================================ -->
+
+            <section class="panel">
+
+                <h2>Retos</h2>
+
+                <div class="reto" id="reto1">
+                    <h4>Reto 1</h4>
+                    <p>
+                        Averigua con qué usuario estás conectado.
+                    </p>
+                    <div class="estado-reto">
+                        Pendiente
+                    </div>
+                </div>
+
+                <div class="reto" id="reto2">
+                    <h4>Reto 2</h4>
+                    <p>
+                        Identifica el nombre del servidor.
+                    </p>
+                    <div class="estado-reto">
+                        Pendiente
+                    </div>
+                </div>
+
+                <div class="reto" id="reto3">
+                    <h4>Reto 3</h4>
+                    <p>
+                        Determina cuánta memoria RAM tiene el sistema.
+                    </p>
+                    <div class="estado-reto">
+                        Pendiente
+                    </div>
+                </div>
+
+                <div class="reto" id="reto4">
+                    <h4>Reto 4</h4>
+                    <p>
+                        Encuentra la dirección IPv4 del servidor.
+                    </p>
+                    <div class="estado-reto">
+                        Pendiente
+                    </div>
+                </div>
+
+                <div class="reto" id="reto5">
+                    <h4>Reto 5</h4>
+                    <p>
+                        Comprueba si el servidor tiene acceso a Internet.
+                    </p>
+                    <div class="estado-reto">
+                        Pendiente
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   ESTADO DEL SERVIDOR
+===================================== */
+
+let server = {
+    usuario: "alumno",
+    servidor: "server-so",
+    ram: 4,
+    disco: 25,
+    ip: "10.0.2.15",
+    internet: true,
+    ruta: ""
+};
+
+
+/* =====================================
+   DEFINICIÓN DE COMANDOS
+===================================== */
+
+const commandInfo = {
+
+    "whoami":{
+        titulo:"whoami",
+        descripcion:
+            "Muestra el nombre del usuario que está ejecutando actualmente la sesión.",
+        sugerencia:
+            "Escribe whoami y presiona Enter."
+    },
+
+    "hostname":{
+        titulo:"hostname",
+        descripcion:
+            "Muestra el nombre asignado al equipo o servidor dentro del sistema.",
+        sugerencia:
+            "Escribe hostname y presiona Enter."
+    },
+
+    "pwd":{
+        titulo:"pwd",
+        descripcion:
+            "Significa Print Working Directory. Muestra la ruta del directorio actual.",
+        sugerencia:
+            "Escribe pwd para conocer dónde te encuentras."
+    },
+
+    "ls":{
+        titulo:"ls",
+        descripcion:
+            "Lista los archivos y directorios presentes en la ubicación actual.",
+        sugerencia:
+            "Escribe ls para mostrar el contenido del directorio."
+    },
+
+    "ls -la":{
+        titulo:"ls -la",
+        descripcion:
+            "Muestra el contenido de un directorio incluyendo archivos ocultos e información adicional.",
+        sugerencia:
+            "Compara el resultado de ls con ls -la."
+    },
+
+    "cat /etc/os-release":{
+        titulo:"cat /etc/os-release",
+        descripcion:
+            "Lee el archivo del sistema que contiene información sobre la distribución Linux instalada.",
+        sugerencia:
+            "Úsalo para comprobar qué versión de Ubuntu estás utilizando."
+    },
+
+    "uname -r":{
+        titulo:"uname -r",
+        descripcion:
+            "Muestra la versión del kernel Linux que se encuentra ejecutándose.",
+        sugerencia:
+            "Observa que Ubuntu y el kernel Linux no son exactamente lo mismo."
+    },
+
+    "free -h":{
+        titulo:"free -h",
+        descripcion:
+            "Muestra el estado de la memoria RAM y swap. La opción -h presenta valores fáciles de leer.",
+        sugerencia:
+            "Úsalo para descubrir cuánta memoria tiene disponible el servidor."
+    },
+
+    "lsblk":{
+        titulo:"lsblk",
+        descripcion:
+            "Lista los dispositivos de almacenamiento, particiones y volúmenes reconocidos por Linux.",
+        sugerencia:
+            "Observa el disco principal y sus divisiones."
+    },
+
+    "ip addr":{
+        titulo:"ip addr",
+        descripcion:
+            "Muestra las interfaces de red y las direcciones IP asignadas al sistema.",
+        sugerencia:
+            "Busca la interfaz enp0s3 y localiza su dirección IPv4."
+    },
+
+    "ping -c 4 google.com":{
+        titulo:"ping -c 4 google.com",
+        descripcion:
+            "Envía cuatro mensajes de prueba para comprobar conectividad de red hacia google.com.",
+        sugerencia:
+            "Si recibes respuestas, el servidor tiene conectividad."
+    }
+
+};
+
+
+/* =====================================
+   ELEMENTOS
+===================================== */
+
+const configPanel =
+    document.getElementById("configPanel");
+
+const laboratorio =
+    document.getElementById("laboratorio");
+
+const terminalSalida =
+    document.getElementById("terminalSalida");
+
+const entradaComando =
+    document.getElementById("entradaComando");
+
+const prompt =
+    document.getElementById("prompt");
+
+
+/* =====================================
+   INICIAR
+===================================== */
+
+document
+.getElementById("iniciarServidor")
+.addEventListener("click", iniciarServidor);
+
+
+function iniciarServidor(){
+
+    server.usuario =
+        document.getElementById("usuario")
+        .value.trim() || "alumno";
+
+    server.servidor =
+        document.getElementById("servidor")
+        .value.trim() || "server-so";
+
+    server.ram =
+        Number(
+            document.getElementById("ram").value
+        );
+
+    server.disco =
+        Number(
+            document.getElementById("disco").value
+        );
+
+    server.ip =
+        document.getElementById("ip")
+        .value.trim() || "10.0.2.15";
+
+    server.internet =
+        document.getElementById("internet").value === "si";
+
+    server.ruta =
+        "/home/" + server.usuario;
+
+
+    configPanel.style.display =
+        "none";
+
+    laboratorio.style.display =
+        "block";
+
+
+    document.getElementById("infoUsuario")
+        .textContent = server.usuario;
+
+    document.getElementById("infoServidor")
+        .textContent = server.servidor;
+
+    document.getElementById("infoRam")
+        .textContent = server.ram + " GB";
+
+    document.getElementById("infoDisco")
+        .textContent = server.disco + " GB";
+
+    document.getElementById("infoIp")
+        .textContent = server.ip;
+
+
+    const internetInfo =
+        document.getElementById("infoInternet");
+
+    if(server.internet){
+
+        internetInfo.innerHTML =
+            '<span class="online">● Internet conectado</span>';
+
+    }else{
+
+        internetInfo.innerHTML =
+            '<span class="offline">● Sin Internet</span>';
+
+    }
+
+
+    actualizarPrompt();
+
+    terminalSalida.textContent =
+`Ubuntu 24.04.3 LTS ${server.servidor}
+
+Bienvenido a Ubuntu Server.
+
+Escribe un comando para comenzar.
+
+`;
+
+    entradaComando.focus();
+}
+
+
+/* =====================================
+   PROMPT
+===================================== */
+
+function actualizarPrompt(){
+
+    prompt.textContent =
+        `${server.usuario}@${server.servidor}:~$`;
+
+}
+
+
+/* =====================================
+   CATÁLOGO
+===================================== */
+
+document
+.querySelectorAll(".comando-btn")
+.forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+        const cmd =
+            button.dataset.command;
+
+        const info =
+            commandInfo[cmd];
+
+        document
+        .getElementById("tituloComando")
+        .textContent =
+            info.titulo;
+
+        document
+        .getElementById("descripcionComando")
+        .textContent =
+            info.descripcion;
+
+        document
+        .getElementById("sugerenciaComando")
+        .textContent =
+            info.sugerencia;
+
+        entradaComando.focus();
+
+    });
+
+});
+
+
+/* =====================================
+   ENTER
+===================================== */
+
+entradaComando
+.addEventListener("keydown",function(event){
+
+    if(event.key === "Enter"){
+
+        const comando =
+            entradaComando.value.trim();
+
+        if(comando !== ""){
+
+            ejecutarComando(comando);
+
+        }
+
+        entradaComando.value = "";
+
+    }
+
+});
+
+
+/* =====================================
+   EJECUTAR COMANDO
+===================================== */
+
+function ejecutarComando(comando){
+
+    agregarTerminal(
+        `${server.usuario}@${server.servidor}:~$ ${comando}`
+    );
+
+
+    switch(comando){
+
+        case "whoami":
+
+            agregarTerminal(server.usuario);
+
+            completarReto(1);
+
+        break;
+
+
+        case "hostname":
+
+            agregarTerminal(server.servidor);
+
+            completarReto(2);
+
+        break;
+
+
+        case "pwd":
+
+            agregarTerminal(server.ruta);
+
+        break;
+
+
+        case "ls":
+
+            agregarTerminal(
+`Documentos  Descargas  practica_so`
+            );
+
+        break;
+
+
+        case "ls -la":
+
+            agregarTerminal(
+`total 36
+drwxr-x--- 5 ${server.usuario} ${server.usuario} 4096 ago 20 18:10 .
+drwxr-xr-x 3 root root 4096 ago 20 17:45 ..
+-rw-r--r-- 1 ${server.usuario} ${server.usuario}  220 ago 20 17:45 .bash_logout
+-rw-r--r-- 1 ${server.usuario} ${server.usuario} 3771 ago 20 17:45 .bashrc
+-rw-r--r-- 1 ${server.usuario} ${server.usuario}  807 ago 20 17:45 .profile
+drwxr-xr-x 2 ${server.usuario} ${server.usuario} 4096 ago 20 18:00 Documentos
+drwxr-xr-x 2 ${server.usuario} ${server.usuario} 4096 ago 20 18:01 Descargas
+drwxr-xr-x 2 ${server.usuario} ${server.usuario} 4096 ago 20 18:04 practica_so`
+            );
+
+        break;
+
+
+        case "cat /etc/os-release":
+
+            agregarTerminal(
+`PRETTY_NAME="Ubuntu 24.04.3 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.3 LTS (Noble Numbat)"
+ID=ubuntu
+ID_LIKE=debian`
+            );
+
+        break;
+
+
+        case "uname -r":
+
+            agregarTerminal(
+                "6.8.0-79-generic"
+            );
+
+        break;
+
+
+        case "free -h":
+
+            mostrarMemoria();
+
+            completarReto(3);
+
+        break;
+
+
+        case "lsblk":
+
+            mostrarDiscos();
+
+        break;
+
+
+        case "ip addr":
+
+            mostrarRed();
+
+            completarReto(4);
+
+        break;
+
+
+        case "ping -c 4 google.com":
+
+            mostrarPing();
+
+            completarReto(5);
+
+        break;
+
+
+        case "clear":
+
+            terminalSalida.textContent = "";
+
+        break;
+
+
+        case "help":
+
+            agregarTerminal(
+`Comandos disponibles:
+
+whoami
+hostname
+pwd
+ls
+ls -la
+cat /etc/os-release
+uname -r
+free -h
+lsblk
+ip addr
+ping -c 4 google.com
+clear`
+            );
+
+        break;
+
+
+        case "free":
+
+            mostrarMemoriaSimple();
+
+        break;
+
+
+        case "uname":
+
+            agregarTerminal(
+                "Linux"
+            );
+
+        break;
+
+
+        case "ip":
+
+            agregarTerminal(
+`Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }
+
+Prueba:
+ip addr`
+            );
+
+        break;
+
+
+        case "rm":
+
+            agregarTerminal(
+                "rm: falta un operando",
+                "error"
+            );
+
+        break;
+
+
+        case "cd":
+
+            agregarTerminal(
+                server.ruta
+            );
+
+        break;
+
+
+        default:
+
+            interpretarError(comando);
+
+    }
+
+}
+
+
+/* =====================================
+   MEMORIA
+===================================== */
+
+function mostrarMemoria(){
+
+    const total =
+        server.ram * 1024;
+
+    const usado =
+        Math.round(total * .18);
+
+    const libre =
+        total - usado;
+
+    agregarTerminal(
+`               total        usado       libre
+Mem:           ${server.ram}.0Gi       ${usado}Mi       ${(libre/1024).toFixed(1)}Gi
+Swap:          2.0Gi           0B        2.0Gi`
+    );
+
+}
+
+
+function mostrarMemoriaSimple(){
+
+    const total =
+        server.ram * 1024;
+
+    const usado =
+        Math.round(total * .18);
+
+    const libre =
+        total - usado;
+
+    agregarTerminal(
+`               total        used        free
+Mem:         ${total}       ${usado}       ${libre}
+Swap:        2048           0        2048`
+    );
+
+}
+
+
+/* =====================================
+   DISCOS
+===================================== */
+
+function mostrarDiscos(){
+
+    agregarTerminal(
+`NAME          MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sda             8:0    0   ${server.disco}G  0 disk
+├─sda1          8:1    0     1G  0 part /boot
+└─sda2          8:2    0    ${server.disco-1}G  0 part
+  └─ubuntu-lv  253:0   0    ${server.disco-3}G  0 lvm  /`
+    );
+
+}
+
+
+/* =====================================
+   RED
+===================================== */
+
+function mostrarRed(){
+
+    agregarTerminal(
+`1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536
+    inet 127.0.0.1/8 scope host lo
+
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500
+    link/ether 08:00:27:18:ee:04
+    inet ${server.ip}/24 brd 10.0.2.255 scope global dynamic enp0s3`
+    );
+
+}
+
+
+/* =====================================
+   PING
+===================================== */
+
+function mostrarPing(){
+
+    if(server.internet){
+
+        agregarTerminal(
+`PING google.com (142.250.72.14) 56(84) bytes of data.
+64 bytes from 142.250.72.14: icmp_seq=1 ttl=117 time=18.2 ms
+64 bytes from 142.250.72.14: icmp_seq=2 ttl=117 time=17.8 ms
+64 bytes from 142.250.72.14: icmp_seq=3 ttl=117 time=18.5 ms
+64 bytes from 142.250.72.14: icmp_seq=4 ttl=117 time=17.9 ms
+
+--- google.com ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss`
+        );
+
+    }else{
+
+        agregarTerminal(
+`ping: google.com: Fallo temporal en la resolución del nombre`,
+            "error"
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   ERRORES
+===================================== */
+
+function interpretarError(comando){
+
+    if(comando === "whoam"){
+
+        agregarTerminal(
+            "whoam: orden no encontrada. ¿Quiso decir 'whoami'?",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    if(comando === "hostnam"){
+
+        agregarTerminal(
+            "hostnam: orden no encontrada. ¿Quiso decir 'hostname'?",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    if(comando === "ls-la"){
+
+        agregarTerminal(
+            "ls-la: orden no encontrada. Recuerda que debe existir un espacio: ls -la",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    agregarTerminal(
+        `${comando.split(" ")[0]}: orden no encontrada`,
+        "error"
+    );
+
+}
+
+
+/* =====================================
+   TERMINAL
+===================================== */
+
+function agregarTerminal(texto,tipo="respuesta"){
+
+    const div =
+        document.createElement("div");
+
+    div.className = tipo;
+
+    div.textContent =
+        texto + "\n";
+
+    terminalSalida.appendChild(div);
+
+    terminalSalida.scrollTop =
+        terminalSalida.scrollHeight;
+
+}
+
+
+/* =====================================
+   RETOS
+===================================== */
+
+function completarReto(numero){
+
+    const reto =
+        document.getElementById(
+            "reto" + numero
+        );
+
+    if(
+        reto.classList.contains(
+            "reto-completo"
+        )
+    ){
+        return;
+    }
+
+
+    reto.classList.add(
+        "reto-completo"
+    );
+
+    reto
+    .querySelector(".estado-reto")
+    .textContent =
+        "✓ Completado";
+
+}
+
+
+/* =====================================
+   REINICIAR
+===================================== */
+
+document
+.getElementById("reiniciar")
+.addEventListener("click",()=>{
+
+    location.reload();
+
+});
+
+</script>
+
+</body>
+</html>

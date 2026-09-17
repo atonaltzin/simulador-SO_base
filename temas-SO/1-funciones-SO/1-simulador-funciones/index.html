@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Simulador del Sistema Operativo</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f4f7fb;
+    color:#17365d;
+}
+
+header{
+    background:#17365d;
+    color:white;
+    padding:22px;
+    text-align:center;
+}
+
+header h1{
+    margin-bottom:8px;
+}
+
+.simulador{
+    width:min(1450px,96%);
+    margin:22px auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+}
+
+.panel{
+    background:white;
+    border:1px solid #d5dfeb;
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,.06);
+}
+
+.panel h2{
+    margin-bottom:15px;
+}
+
+/* ==============================
+   ENCENDIDO
+============================== */
+
+.power-panel{
+    grid-column:1/-1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.estado-so{
+    font-size:1.1rem;
+    font-weight:bold;
+}
+
+.estado-apagado{
+    color:#a52b2b;
+}
+
+.estado-encendido{
+    color:#218739;
+}
+
+.power-button{
+    padding:14px 30px;
+    border:0;
+    border-radius:10px;
+    font-size:1rem;
+    cursor:pointer;
+    color:white;
+    background:#2b75c9;
+}
+
+.power-button.off{
+    background:#c0392b;
+}
+
+/* ==============================
+   CONSOLA DE ARRANQUE
+============================== */
+
+.boot-console{
+    grid-column:1/-1;
+    background:#101820;
+    color:#92ff92;
+    font-family:monospace;
+    min-height:155px;
+    max-height:210px;
+    overflow-y:auto;
+    border-radius:10px;
+    padding:15px;
+}
+
+.boot-console p{
+    margin-bottom:6px;
+}
+
+/* ==============================
+   APLICACIONES
+============================== */
+
+.apps{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.app-card{
+    flex:1;
+    min-width:135px;
+    border:2px solid #d7e2ef;
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+}
+
+.app-icon{
+    font-size:2rem;
+}
+
+.app-card h3{
+    font-size:.95rem;
+    margin:7px 0;
+}
+
+.run-btn,
+.stop-btn{
+    border:0;
+    border-radius:7px;
+    padding:7px 10px;
+    margin:3px;
+    cursor:pointer;
+}
+
+.run-btn{
+    background:#2b75c9;
+    color:white;
+}
+
+.stop-btn{
+    background:#c84343;
+    color:white;
+}
+
+button:disabled{
+    opacity:.35;
+    cursor:not-allowed;
+}
+
+/* ==============================
+   KERNEL
+============================== */
+
+.kernel-panel{
+    background:linear-gradient(135deg,#17365d,#286aa5);
+    color:white;
+    text-align:center;
+}
+
+.kernel-panel h2{
+    color:white;
+}
+
+.kernel-icon{
+    font-size:4rem;
+    margin:15px;
+}
+
+.kernel-active{
+    animation:girar 4s linear infinite;
+}
+
+@keyframes girar{
+
+    from{
+        transform:rotate(0deg);
+    }
+
+    to{
+        transform:rotate(360deg);
+    }
+
+}
+
+#kernelMessage{
+    line-height:1.5;
+}
+
+/* ==============================
+   PROCESOS
+============================== */
+
+.process-queue{
+    min-height:85px;
+    border:2px dashed #a8c2dc;
+    padding:13px;
+    border-radius:9px;
+
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.process{
+    padding:9px 13px;
+    background:#eaf2fb;
+    border-radius:8px;
+}
+
+.process.active{
+    background:#ffe5a3;
+    border:1px solid #e3a322;
+    transform:scale(1.06);
+}
+
+.cpu{
+    text-align:center;
+    margin-top:15px;
+}
+
+.cpu-icon{
+    font-size:3rem;
+}
+
+/* ==============================
+   MEMORIA
+============================== */
+
+.memory-container{
+    width:100%;
+    height:95px;
+
+    border:2px solid #17365d;
+    border-radius:10px;
+
+    display:flex;
+    overflow:hidden;
+}
+
+.memory{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    color:white;
+    font-size:.75rem;
+    padding:5px;
+
+    transition:.5s;
+}
+
+.system-memory{
+    width:20%;
+    background:#17365d;
+}
+
+.apps-memory{
+    display:flex;
+}
+
+.app-memory{
+    background:#498bd1;
+    border-left:1px solid white;
+}
+
+.free-memory{
+    background:#79aa79;
+    flex-grow:1;
+}
+
+#memoryInfo{
+    text-align:center;
+    margin-top:10px;
+}
+
+/* ==============================
+   DISPOSITIVOS
+============================== */
+
+.devices{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.device{
+    flex:1;
+    min-width:105px;
+
+    border:2px solid #d9e3ed;
+    border-radius:10px;
+
+    padding:14px;
+    text-align:center;
+
+    transition:.3s;
+}
+
+.device-icon{
+    font-size:2rem;
+}
+
+.device.connected{
+    background:#e9f8ec;
+    border-color:#49a45b;
+}
+
+.device.disconnected{
+    background:#ececec;
+    border-color:#aaa;
+    opacity:.55;
+}
+
+.device button{
+    margin-top:7px;
+    padding:6px 9px;
+    border:0;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.device-flow{
+    margin-top:15px;
+    min-height:65px;
+    padding:15px;
+
+    border:1px solid #cddbea;
+    border-radius:8px;
+
+    background:#f5f9fd;
+}
+
+.device-flow.active{
+    background:#fff2c8;
+    border-color:#efb638;
+}
+
+/* ==============================
+   LOG
+============================== */
+
+.log-panel{
+    grid-column:1/-1;
+}
+
+.log{
+    min-height:150px;
+    max-height:230px;
+
+    overflow-y:auto;
+
+    background:#111a24;
+    color:#cbe5ff;
+
+    border-radius:9px;
+    padding:13px;
+
+    font-family:monospace;
+}
+
+.log p{
+    margin-bottom:7px;
+}
+
+@media(max-width:900px){
+
+    .simulador{
+        grid-template-columns:1fr;
+    }
+
+    .power-panel,
+    .boot-console,
+    .log-panel{
+        grid-column:auto;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>Simulador del Sistema Operativo</h1>
+
+<p>
+Observa cómo el sistema operativo inicia el hardware
+y posteriormente administra aplicaciones, CPU,
+memoria y dispositivos.
+</p>
+
+</header>
+
+
+<main class="simulador">
+
+
+<!-- ================================
+     ENCENDIDO
+================================ -->
+
+<section class="panel power-panel">
+
+<div>
+
+<h2>Estado del sistema</h2>
+
+<p
+id="systemStatus"
+class="estado-so estado-apagado"
+>
+● EQUIPO APAGADO
+</p>
+
+</div>
+
+
+<button
+id="powerButton"
+class="power-button"
+>
+⏻ Encender sistema
+</button>
+
+</section>
+
+
+
+<!-- ================================
+     CONSOLA DE ARRANQUE
+================================ -->
+
+<section
+id="bootConsole"
+class="boot-console"
+>
+
+<p>
+Equipo apagado.
+</p>
+
+</section>
+
+<!-- ================================
+     DISPOSITIVOS
+================================ -->
+
+<section class="panel">
+
+<h2>Dispositivos de Entrada / Salida</h2>
+
+
+<div class="devices">
+
+
+<div
+class="device disconnected"
+data-device="Disco"
+>
+
+<div class="device-icon">
+💾
+</div>
+
+<strong>Disco</strong>
+
+</div>
+
+
+
+<div
+class="device disconnected"
+data-device="Teclado"
+>
+
+<div class="device-icon">
+⌨️
+</div>
+
+<strong>Teclado</strong>
+
+<button
+class="toggle-device"
+data-device="Teclado"
+disabled
+>
+Desconectar
+</button>
+
+</div>
+
+
+
+<div
+class="device disconnected"
+data-device="Mouse"
+>
+
+<div class="device-icon">
+🖱️
+</div>
+
+<strong>Mouse</strong>
+
+<button
+class="toggle-device"
+data-device="Mouse"
+disabled
+>
+Desconectar
+</button>
+
+</div>
+
+
+
+<div
+class="device disconnected"
+data-device="Red"
+>
+
+<div class="device-icon">
+🌐
+</div>
+
+<strong>Red</strong>
+
+<button
+class="toggle-device"
+data-device="Red"
+disabled
+>
+Desconectar
+</button>
+
+</div>
+
+
+
+<div
+class="device disconnected"
+data-device="USB"
+>
+
+<div class="device-icon">
+🔌
+</div>
+
+<strong>USB</strong>
+
+<button
+id="usbButton"
+class="toggle-device"
+data-device="USB"
+disabled
+>
+Conectar
+</button>
+
+</div>
+
+
+</div>
+
+
+<div
+id="deviceFlow"
+class="device-flow"
+>
+
+Los dispositivos estarán disponibles cuando el
+sistema operativo termine de iniciar.
+
+</div>
+
+</section>
+
+
+<!-- ================================
+     APLICACIONES
+================================ -->
+
+<section class="panel">
+
+<h2>Aplicaciones</h2>
+
+<div class="apps">
+
+
+<div class="app-card">
+
+<div class="app-icon">📝</div>
+
+<h3>Word</h3>
+
+<button
+class="run-btn"
+data-app="Word"
+data-memory="18"
+disabled
+>
+Ejecutar
+</button>
+
+<button
+class="stop-btn"
+data-app="Word"
+disabled
+>
+Detener
+</button>
+
+</div>
+
+
+
+<div class="app-card">
+
+<div class="app-icon">🌐</div>
+
+<h3>Navegador</h3>
+
+<button
+class="run-btn"
+data-app="Navegador"
+data-memory="22"
+disabled
+>
+Ejecutar
+</button>
+
+<button
+class="stop-btn"
+data-app="Navegador"
+disabled
+>
+Detener
+</button>
+
+</div>
+
+
+
+<div class="app-card">
+
+<div class="app-icon">🎵</div>
+
+<h3>Reproductor</h3>
+
+<button
+class="run-btn"
+data-app="Reproductor"
+data-memory="12"
+disabled
+>
+Ejecutar
+</button>
+
+<button
+class="stop-btn"
+data-app="Reproductor"
+disabled
+>
+Detener
+</button>
+
+</div>
+
+
+
+<div class="app-card">
+
+<div class="app-icon">💻</div>
+
+<h3>Terminal</h3>
+
+<button
+class="run-btn"
+data-app="Terminal"
+data-memory="8"
+disabled
+>
+Ejecutar
+</button>
+
+<button
+class="stop-btn"
+data-app="Terminal"
+disabled
+>
+Detener
+</button>
+
+</div>
+
+
+</div>
+
+</section>
+
+
+
+<!-- ================================
+     KERNEL
+================================ -->
+
+<section class="panel kernel-panel">
+
+<h2>Sistema Operativo / Núcleo</h2>
+
+<div
+id="kernelIcon"
+class="kernel-icon"
+>
+⚙️
+</div>
+
+<p id="kernelMessage">
+
+El núcleo se encuentra detenido.
+
+</p>
+
+</section>
+
+
+
+<!-- ================================
+     PROGRAMAS EN EJECUCIÓN
+================================ -->
+
+<section class="panel">
+
+<h2>Programas en ejecución</h2>
+
+<div
+id="processQueue"
+class="process-queue"
+>
+
+<p>
+Sistema apagado.
+</p>
+
+</div>
+
+
+<div class="cpu">
+
+<h3>Procesador</h3>
+
+<div class="cpu-icon">
+🧠
+</div>
+
+<p id="cpuMessage">
+Sin actividad
+</p>
+
+</div>
+
+</section>
+
+
+
+<!-- ================================
+     MEMORIA
+================================ -->
+
+<section class="panel">
+
+<h2>Memoria RAM</h2>
+
+<div class="memory-container">
+
+<div
+class="memory system-memory"
+>
+SO
+</div>
+
+<div
+id="appsMemory"
+class="apps-memory"
+>
+</div>
+
+<div
+id="freeMemory"
+class="memory free-memory"
+>
+Libre
+</div>
+
+</div>
+
+<p id="memoryInfo">
+Sistema apagado
+</p>
+
+</section>
+
+
+
+
+
+
+<!-- ================================
+     ACTIVIDAD DEL SISTEMA
+================================ -->
+
+<section class="panel log-panel">
+
+<h2>Actividad del sistema</h2>
+
+<div
+id="systemLog"
+class="log"
+>
+
+<p>
+Sistema sin iniciar.
+</p>
+
+</div>
+
+</section>
+
+
+</main>
+
+
+
+<script>
+
+/* ===============================
+   VARIABLES GENERALES
+================================ */
+
+let systemOn = false;
+
+let booting = false;
+
+let runningApps = [];
+
+let currentApp = 0;
+
+
+const TOTAL_MEMORY = 100;
+
+const SYSTEM_MEMORY = 20;
+
+
+/* Dispositivos */
+
+let devices = {
+
+    Disco:false,
+
+    Teclado:false,
+
+    Mouse:false,
+
+    Red:false,
+
+    USB:false
+
+};
+
+
+
+/* ===============================
+   ELEMENTOS
+================================ */
+
+const powerButton =
+document.getElementById("powerButton");
+
+const systemStatus =
+document.getElementById("systemStatus");
+
+const bootConsole =
+document.getElementById("bootConsole");
+
+const kernelMessage =
+document.getElementById("kernelMessage");
+
+const kernelIcon =
+document.getElementById("kernelIcon");
+
+const processQueue =
+document.getElementById("processQueue");
+
+const cpuMessage =
+document.getElementById("cpuMessage");
+
+const appsMemory =
+document.getElementById("appsMemory");
+
+const freeMemory =
+document.getElementById("freeMemory");
+
+const memoryInfo =
+document.getElementById("memoryInfo");
+
+const systemLog =
+document.getElementById("systemLog");
+
+const deviceFlow =
+document.getElementById("deviceFlow");
+
+
+
+const runButtons =
+document.querySelectorAll(".run-btn");
+
+const stopButtons =
+document.querySelectorAll(".stop-btn");
+
+const deviceButtons =
+document.querySelectorAll(".toggle-device");
+
+
+
+/* ===============================
+   LOG
+================================ */
+
+function log(message){
+
+    const p =
+    document.createElement("p");
+
+    const time =
+    new Date().toLocaleTimeString();
+
+    p.textContent =
+    `[${time}] ${message}`;
+
+    systemLog.appendChild(p);
+
+    systemLog.scrollTop =
+    systemLog.scrollHeight;
+
+}
+
+
+
+/* ===============================
+   CONSOLA DE ARRANQUE
+================================ */
+
+function bootMessage(message){
+
+    const p =
+    document.createElement("p");
+
+    p.textContent =
+    "> " + message;
+
+    bootConsole.appendChild(p);
+
+    bootConsole.scrollTop =
+    bootConsole.scrollHeight;
+
+}
+
+
+
+/* ===============================
+   ESPERA
+================================ */
+
+function wait(ms){
+
+    return new Promise(
+        resolve =>
+        setTimeout(resolve,ms)
+    );
+
+}
+
+
+
+/* ===============================
+   ENCENDIDO
+================================ */
+
+async function startSystem(){
+
+    if(booting)
+        return;
+
+
+    booting = true;
+
+    bootConsole.innerHTML = "";
+
+    systemLog.innerHTML = "";
+
+
+    systemStatus.textContent =
+    "● INICIANDO SISTEMA";
+
+    systemStatus.className =
+    "estado-so";
+
+
+    powerButton.disabled = true;
+
+
+    bootMessage(
+        "Iniciando sistema operativo..."
+    );
+
+    await wait(700);
+
+
+    bootMessage(
+        "Detectando procesador..."
+    );
+
+    await wait(600);
+
+
+    bootMessage(
+        "Inicializando memoria RAM..."
+    );
+
+    await wait(600);
+
+
+    bootMessage(
+        "Detectando disco..."
+    );
+
+    devices.Disco = true;
+
+    updateDevices();
+
+    await wait(650);
+
+
+    bootMessage(
+        "Detectando teclado..."
+    );
+
+    devices.Teclado = true;
+
+    updateDevices();
+
+    await wait(650);
+
+
+    bootMessage(
+        "Detectando mouse..."
+    );
+
+    devices.Mouse = true;
+
+    updateDevices();
+
+    await wait(650);
+
+
+    bootMessage(
+        "Inicializando interfaz de red..."
+    );
+
+    devices.Red = true;
+
+    updateDevices();
+
+    await wait(650);
+
+
+    bootMessage(
+        "Cargando controladores..."
+    );
+
+    await wait(700);
+
+
+    bootMessage(
+        "Inicializando servicios del sistema..."
+    );
+
+    await wait(700);
+
+
+    bootMessage(
+        "Sistema operativo listo."
+    );
+
+
+    systemOn = true;
+
+    booting = false;
+
+
+    systemStatus.textContent =
+    "● SISTEMA ENCENDIDO";
+
+    systemStatus.className =
+    "estado-so estado-encendido";
+
+
+    powerButton.textContent =
+    "⏻ Apagar sistema";
+
+    powerButton.classList.add("off");
+
+    powerButton.disabled = false;
+
+
+    kernelIcon.classList.add(
+        "kernel-active"
+    );
+
+
+    kernelMessage.textContent =
+    "El sistema operativo está listo y administrando los recursos del equipo.";
+
+
+    enableControls();
+
+
+    updateProcesses();
+
+    updateMemory();
+
+
+    log(
+        "Sistema operativo iniciado correctamente."
+    );
+
+}
+
+
+
+/* ===============================
+   APAGADO
+================================ */
+
+function shutdown(){
+
+    runningApps = [];
+
+    currentApp = 0;
+
+
+    systemOn = false;
+
+
+    devices = {
+
+        Disco:false,
+
+        Teclado:false,
+
+        Mouse:false,
+
+        Red:false,
+
+        USB:false
+
+    };
+
+
+    systemStatus.textContent =
+    "● EQUIPO APAGADO";
+
+    systemStatus.className =
+    "estado-so estado-apagado";
+
+
+    powerButton.textContent =
+    "⏻ Encender sistema";
+
+    powerButton.classList.remove("off");
+
+
+    kernelIcon.classList.remove(
+        "kernel-active"
+    );
+
+
+    kernelMessage.textContent =
+    "El núcleo se encuentra detenido.";
+
+
+    bootConsole.innerHTML =
+    "<p>Equipo apagado.</p>";
+
+
+    processQueue.innerHTML =
+    "<p>Sistema apagado.</p>";
+
+
+    cpuMessage.textContent =
+    "Sin actividad";
+
+
+    memoryInfo.textContent =
+    "Sistema apagado";
+
+
+    appsMemory.innerHTML = "";
+
+    freeMemory.style.width = "80%";
+
+
+    disableControls();
+
+    updateDevices();
+
+
+    log(
+        "El sistema operativo se apagó."
+    );
+
+}
+
+
+
+/* ===============================
+   BOTÓN ENCENDIDO
+================================ */
+
+powerButton.addEventListener(
+    "click",
+    function(){
+
+        if(systemOn){
+
+            shutdown();
+
+        }
+        else{
+
+            startSystem();
+
+        }
+
+    }
+);
+
+
+
+/* ===============================
+   CONTROLES
+================================ */
+
+function enableControls(){
+
+    runButtons.forEach(
+        b => b.disabled=false
+    );
+
+
+    deviceButtons.forEach(
+        b => b.disabled=false
+    );
+
+
+    updateAppButtons();
+
+}
+
+
+
+function disableControls(){
+
+    runButtons.forEach(
+        b => b.disabled=true
+    );
+
+
+    stopButtons.forEach(
+        b => b.disabled=true
+    );
+
+
+    deviceButtons.forEach(
+        b => b.disabled=true
+    );
+
+}
+
+
+
+/* ===============================
+   EJECUTAR PROGRAMA
+================================ */
+
+runButtons.forEach(button=>{
+
+button.addEventListener(
+"click",
+function(){
+
+    const name =
+    button.dataset.app;
+
+    const memory =
+    Number(button.dataset.memory);
+
+
+    if(
+        runningApps.some(
+            a=>a.name===name
+        )
+    ){
+
+        return;
+
+    }
+
+
+    runningApps.push({
+
+        name:name,
+
+        memory:memory
+
+    });
+
+
+    kernelMessage.textContent =
+    `El sistema operativo inició ${name} y le asignó recursos.`;
+
+
+    log(
+        `Programa iniciado: ${name}.`
+    );
+
+
+    updateProcesses();
+
+    updateMemory();
+
+    updateAppButtons();
+
+});
+
+});
+
+
+
+/* ===============================
+   DETENER PROGRAMA
+================================ */
+
+stopButtons.forEach(button=>{
+
+button.addEventListener(
+"click",
+function(){
+
+    const name =
+    button.dataset.app;
+
+
+    const app =
+    runningApps.find(
+        a=>a.name===name
+    );
+
+
+    if(!app)
+        return;
+
+
+    runningApps =
+    runningApps.filter(
+        a=>a.name!==name
+    );
+
+
+    currentApp = 0;
+
+
+    kernelMessage.textContent =
+    `${name} fue detenido. El sistema operativo liberó los recursos que utilizaba.`;
+
+
+    log(
+        `Programa detenido: ${name}. Memoria liberada.`
+    );
+
+
+    updateProcesses();
+
+    updateMemory();
+
+    updateAppButtons();
+
+});
+
+});
+
+
+
+/* ===============================
+   BOTONES DE PROGRAMAS
+================================ */
+
+function updateAppButtons(){
+
+    runButtons.forEach(run=>{
+
+        const name =
+        run.dataset.app;
+
+
+        const active =
+        runningApps.some(
+            a=>a.name===name
+        );
+
+
+        run.disabled =
+        !systemOn || active;
+
+
+        const stop =
+        document.querySelector(
+            `.stop-btn[data-app="${name}"]`
+        );
+
+
+        stop.disabled =
+        !systemOn || !active;
+
+    });
+
+}
+
+
+
+/* ===============================
+   PROCESOS
+================================ */
+
+function updateProcesses(){
+
+    processQueue.innerHTML = "";
+
+
+    if(runningApps.length===0){
+
+        processQueue.innerHTML =
+        "<p>No hay aplicaciones abiertas.</p>";
+
+        cpuMessage.textContent =
+        "Procesador disponible";
+
+        return;
+
+    }
+
+
+    if(
+        currentApp >=
+        runningApps.length
+    ){
+
+        currentApp = 0;
+
+    }
+
+
+    runningApps.forEach(
+    (app,index)=>{
+
+        const div =
+        document.createElement("div");
+
+        div.className =
+        "process";
+
+
+        if(index===currentApp){
+
+            div.classList.add(
+                "active"
+            );
+
+        }
+
+
+        div.textContent =
+        app.name;
+
+
+        processQueue.appendChild(div);
+
+    });
+
+
+    cpuMessage.textContent =
+    "El procesador está atendiendo: "
+    +
+    runningApps[currentApp].name;
+
+}
+
+
+
+/* ===============================
+   CPU
+================================ */
+
+setInterval(
+function(){
+
+    if(
+        !systemOn ||
+        runningApps.length===0
+    )
+        return;
+
+
+    currentApp++;
+
+
+    if(
+        currentApp >=
+        runningApps.length
+    ){
+
+        currentApp = 0;
+
+    }
+
+
+    updateProcesses();
+
+
+    kernelMessage.textContent =
+    `El sistema operativo está distribuyendo el uso del procesador entre las aplicaciones.`;
+
+},
+1800
+);
+
+
+
+/* ===============================
+   MEMORIA
+================================ */
+
+function updateMemory(){
+
+    appsMemory.innerHTML = "";
+
+
+    let usedApps = 0;
+
+
+    runningApps.forEach(app=>{
+
+        usedApps += app.memory;
+
+
+        const block =
+        document.createElement("div");
+
+        block.className =
+        "memory app-memory";
+
+
+        block.style.width =
+        app.memory+"%";
+
+
+        block.textContent =
+        app.name;
+
+
+        appsMemory.appendChild(
+            block
+        );
+
+    });
+
+
+    const used =
+    SYSTEM_MEMORY + usedApps;
+
+
+    const free =
+    Math.max(
+        TOTAL_MEMORY-used,
+        0
+    );
+
+
+    freeMemory.style.width =
+    free+"%";
+
+
+    memoryInfo.textContent =
+    `Memoria utilizada: ${used}% | Memoria libre: ${free}%`;
+
+}
+
+
+
+/* ===============================
+   DISPOSITIVOS
+================================ */
+
+function updateDevices(){
+
+    document
+    .querySelectorAll(".device")
+    .forEach(element=>{
+
+        const name =
+        element.dataset.device;
+
+
+        if(devices[name]){
+
+            element.classList.remove(
+                "disconnected"
+            );
+
+            element.classList.add(
+                "connected"
+            );
+
+        }
+
+        else{
+
+            element.classList.remove(
+                "connected"
+            );
+
+            element.classList.add(
+                "disconnected"
+            );
+
+        }
+
+    });
+
+
+    deviceButtons.forEach(button=>{
+
+        const device =
+        button.dataset.device;
+
+
+        if(device==="USB"){
+
+            button.textContent =
+            devices.USB
+            ? "Desconectar"
+            : "Conectar";
+
+        }
+
+        else{
+
+            button.textContent =
+            devices[device]
+            ? "Desconectar"
+            : "Conectar";
+
+        }
+
+    });
+
+}
+
+
+
+/* ===============================
+   CONECTAR / DESCONECTAR
+================================ */
+
+deviceButtons.forEach(button=>{
+
+button.addEventListener(
+"click",
+function(){
+
+    if(!systemOn)
+        return;
+
+
+    const device =
+    button.dataset.device;
+
+
+    devices[device] =
+    !devices[device];
+
+
+    updateDevices();
+
+
+    if(devices[device]){
+
+        deviceFlow.textContent =
+        `${device} conectado → el sistema operativo detecta el dispositivo y carga el controlador correspondiente.`;
+
+
+        kernelMessage.textContent =
+        `Nuevo dispositivo detectado: ${device}.`;
+
+
+        log(
+            `Dispositivo conectado: ${device}.`
+        );
+
+    }
+
+    else{
+
+        deviceFlow.textContent =
+        `${device} desconectado → el sistema operativo deja de recibir información de este dispositivo.`;
+
+
+        kernelMessage.textContent =
+        `El sistema operativo detectó que ${device} fue desconectado.`;
+
+
+        log(
+            `Dispositivo desconectado: ${device}.`
+        );
+
+    }
+
+
+    deviceFlow.classList.add(
+        "active"
+    );
+
+
+    setTimeout(
+    ()=>{
+
+        deviceFlow.classList.remove(
+            "active"
+        );
+
+    },
+    1600
+    );
+
+});
+
+});
+
+
+
+/* ===============================
+   ESTADO INICIAL
+================================ */
+
+disableControls();
+
+updateDevices();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SO1 · Práctica diagnóstica de planificación</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#17212b;--muted:#66727d;--line:#d7dfe6;--blue:#245b86;--soft:#eaf2f8;--ok:#e8f4ec;--warn:#fff4db;--bad:#fae9e9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
+header{background:#17232e;color:#fff;padding:26px 18px}.wrap{max-width:900px;margin:auto}header h1{margin:3px 0 0;font-size:1.65rem}header p{margin:5px 0;color:#d9e2e9}
+main{padding:22px 18px 60px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:18px}
+h2{margin-top:0;border-bottom:1px solid var(--line);padding-bottom:10px}.note,.warn{padding:13px 15px;margin:14px 0;border-left:4px solid var(--blue);background:var(--soft)}.warn{background:var(--warn);border-color:#a87618}
+label{display:block;font-weight:650;margin:13px 0 5px}input[type=text],select,textarea{width:100%;padding:11px;border:1px solid #bbc6cf;border-radius:7px;font:inherit;background:#fff}textarea{min-height:88px}
+.opts label{font-weight:400;border:1px solid var(--line);padding:10px;border-radius:8px;margin:8px 0}.opts input{margin-right:8px}
+button{border:0;border-radius:8px;padding:11px 17px;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#e5ebef;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.progress{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:18px}.bar{height:8px;border-radius:8px;background:#dce2e7}.bar.on{background:var(--blue)}
+.cmd{background:#101820;color:#eef3f6;padding:14px;border-radius:8px;font-family:Consolas,monospace;white-space:pre-wrap;margin:10px 0}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px}.chip.active{background:#17232e;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(52px,1fr));gap:6px;overflow:auto;padding:5px 2px 10px}.slot{min-width:52px;height:54px;background:#fff;border:1px solid #b9c4cd;color:var(--ink);padding:2px}.slot small{display:block;color:var(--muted);font-weight:500}.hidden{display:none!important}.status{padding:13px;border-radius:8px;margin:12px 0}.ok{background:var(--ok)}.bad{background:var(--bad)}
+.cert{border:2px solid #17232e;padding:34px;text-align:center;background:#fff}.cert .name{font-size:1.8rem;font-weight:800}.cert .score{font-size:3rem;font-weight:900;margin:12px}.muted{color:var(--muted);font-size:.92rem}
+@media(max-width:650px){.card{padding:17px}.grid{grid-template-columns:repeat(5,1fr)}}
+@media print{body{background:#fff}header,.no-print,.progress{display:none!important}main{padding:0}.card{border:0}.cert{margin-top:40px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><small>SISTEMAS OPERATIVOS I · COMPETENCIA 2</small><h1>Práctica diagnóstica: planificación de procesos</h1><p>Predice, representa, observa, interpreta y transfiere.</p></div></header>
+<main class="wrap">
+<div class="progress no-print" id="progress"></div>
+
+<section class="card step" data-step="0">
+<h2>Inicio · Identificación</h2>
+<div class="note"><b>Valor de acreditación: 20 %.</b> La práctica se acredita al completar el recorrido y confirmar correctamente el registro.</div>
+<div class="warn"><b>Importante:</b> no podrás regresar a una sección anterior después de confirmarla. Revisa antes de avanzar.</div>
+<label>Nombre completo</label><input id="nombre" type="text">
+<label>Número de control</label><input id="control" type="text">
+<label>Grupo</label><input id="grupo" type="text">
+<div class="actions"><button class="primary next">Comenzar</button></div>
+</section>
+
+<section class="card step hidden" data-step="1">
+<h2>1 · Predicción</h2>
+<p>Procesos: <b>P1=8 s, P2=4 s, P3=2 s, P4=5 s</b>. Quantum: <b>2 s</b>.</p>
+<div class="warn"><b>Antes de responder:</b> en tu libreta, representa gráficamente el comportamiento del algoritmo <b>Round Robin</b> utilizando los procesos y el quantum indicados. <b>No continúes con las preguntas hasta terminar tu representación.</b><br><br>Conserva tu ejercicio; posteriormente lo utilizarás para comparar tu predicción con el comportamiento observado en Ubuntu Server.</div>
+<label>¿Qué significa un quantum de 2 segundos?</label>
+<div class="opts">
+<label><input type="radio" name="quantum" value="exacto">Cada proceso debe ejecutar exactamente 2 s.</label>
+<label><input type="radio" name="quantum" value="maximo">Es el máximo que un proceso puede recibir durante un turno.</label>
+<label><input type="radio" name="quantum" value="rafaga">Todos los procesos tienen una ráfaga de 2 s.</label>
+</div>
+<label>Si P1 consume el quantum y todavía tiene ráfaga pendiente, ¿qué sucede?</label>
+<select id="cola"><option value="">Selecciona…</option><option value="termina">Termina</option><option value="final">Regresa al final de la cola</option><option value="inicio">Regresa al inicio de la cola</option></select>
+<label>De acuerdo con la representación que realizaste en tu libreta, ¿qué proceso esperas que termine primero? Explica por qué.</label><textarea id="prediccion"></textarea>
+<div class="actions"><button class="primary next">Confirmar y avanzar</button></div>
+</section>
+
+<section class="card step hidden" data-step="2">
+<h2>2 · Representa Round Robin</h2>
+<p>Construye los primeros <b>10 turnos</b>. Selecciona P1–P4 y después pulsa las casillas en orden.</p>
+<div class="legend"><button class="chip active" data-proc="P1">P1</button><button class="chip" data-proc="P2">P2</button><button class="chip" data-proc="P3">P3</button><button class="chip" data-proc="P4">P4</button></div>
+<div class="grid" id="gantt"></div>
+<p class="muted">No se mostrará una calificación durante el recorrido. Tu representación se conservará para el diagnóstico del grupo.</p>
+<div class="actions"><button class="primary next">Guardar y avanzar</button></div>
+</section>
+
+<section class="card step hidden" data-step="3">
+<h2>3 · Observa un proceso real</h2>
+<p>En Ubuntu Server crea/ejecuta un único trabajador. Identifica su PID, detenlo, obsérvalo y reanúdalo.</p>
+<div class="cmd">./trabajador.sh PRUEBA &
+PID=$!
+echo $PID
+
+kill -STOP $PID
+ps -o pid,stat,comm,args -p $PID
+
+kill -CONT $PID
+ps -o pid,stat,comm,args -p $PID
+
+kill $PID</div>
+<label>¿Qué observaste en la columna STAT cuando estaba detenido?</label><input id="stat" type="text">
+<label>Explica la diferencia observada entre STOP y CONT.</label><textarea id="stopcont"></textarea>
+<div class="actions"><button class="primary next">Terminé la observación</button></div>
+</section>
+
+<section class="card step hidden" data-step="4">
+<h2>4 · SSH e interpretación del controlador</h2>
+<p><b>Conéctate mediante SSH a tu Ubuntu Server desde el equipo anfitrión.</b> Resuelve el procedimiento con los conocimientos adquiridos previamente.</p>
+<label class="opts"><input id="ssh" type="checkbox"> Confirmo que estoy trabajando desde una sesión SSH.</label>
+<p>Antes de ejecutar, interpreta:</p>
+<div class="cmd">QUANTUM=${1:-2}
+nombres=(P1 P2 P3 P4)
+rafagas=(8 4 2 5)
+
+kill -CONT "$pid"
+sleep "$turno"
+kill -STOP "$pid"
+
+rafagas[i]=$((rafagas[i]-turno))</div>
+<label>¿Qué representan 8, 4, 2 y 5?</label><textarea id="rafagas"></textarea>
+<label>¿Qué comportamiento producen CONT → sleep → STOP?</label><textarea id="senales"></textarea>
+<label>¿Quién lleva el control de las ráfagas utilizadas en esta práctica?</label>
+<div class="opts">
+<label><input type="radio" name="controlRafaga" value="linux">El sistema operativo Linux</label>
+<label><input type="radio" name="controlRafaga" value="controlador">El script <code>round_robin.sh</code></label>
+<label><input type="radio" name="controlRafaga" value="htop"><code>htop</code></label>
+<label><input type="radio" name="controlRafaga" value="trabajador">Cada proceso trabajador</label>
+</div>
+<label>¿Qué instrucción del código actualiza la ráfaga restante?</label>
+<input id="modelo" type="text" placeholder="Escribe o identifica la instrucción">
+<div class="actions"><button class="primary next">Guardar interpretación</button></div>
+</section>
+
+<section class="card step hidden" data-step="5">
+<h2>5 · Ejecuta y contrasta</h2>
+<p>Ejecuta el controlador con quantum 2 y observa simultáneamente los procesos mediante <b>htop</b>.</p>
+<div class="cmd">./round_robin.sh 2</div>
+<label>Después de observarlo, ¿qué ocurre cuando un proceso agota su quantum y aún no termina?</label><textarea id="postcola"></textarea>
+<label>¿Tu predicción inicial coincidió con lo observado?</label><select id="coincide"><option value="">Selecciona…</option><option>Sí, completamente</option><option>Parcialmente</option><option>No</option></select>
+<label>¿Qué tuviste que corregir o qué pudiste confirmar?</label><textarea id="reconstruccion"></textarea>
+<div class="actions"><button class="primary next">Avanzar al nuevo escenario</button></div>
+</section>
+
+<section class="card step hidden" data-step="6">
+<h2>6 · Transferencia</h2>
+<p>Mantén quantum=2 y modifica el controlador:</p>
+<div class="cmd">nombres=(P1 P2 P3 P4 P5)
+rafagas=(15 20 5 8 3)</div>
+<label>Antes de ejecutarlo, ¿qué proceso crees que terminará primero?</label><select id="primero"><option value="">Selecciona…</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
+<label>¿Cuál crees que permanecerá durante más rondas?</label><select id="largo"><option value="">Selecciona…</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
+<p>Ejecuta ahora el escenario modificado.</p>
+<label>¿Qué observaste sobre la salida de procesos cortos y largos?</label><textarea id="transferobs"></textarea>
+<label>¿Qué regla de Round Robin se mantuvo aunque cambiaron las ráfagas y el número de procesos?</label><textarea id="transferregla"></textarea>
+<div class="actions"><button class="primary" id="finish">Finalizar y registrar</button></div>
+</section>
+
+<section class="card step hidden" data-step="7">
+<h2>Registro final</h2>
+<div id="status" class="status">Preparando registro…</div>
+<div id="retry" class="actions hidden no-print"><button class="secondary" id="retryBtn">Reintentar envío</button></div>
+<div id="certificate" class="hidden">
+<div class="cert"><p>Sistemas Operativos I · Competencia 2</p><h2>¡Felicidades!</h2><div class="name" id="certName"></div><p id="certControl"></p><p>Has concluido la práctica diagnóstica de <b>Planificación de procesos</b>.</p><div class="score">20 %</div><p><b>Componente de prácticas acreditado</b></p><p id="certFolio"></p><p id="certDate"></p></div>
+<div class="actions no-print"><button class="primary" onclick="window.print()">Imprimir / Guardar constancia en PDF</button></div>
+</div>
+</section>
+</main>
+<script>
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxGxrfpHoR3qkxYmqTPHjuLv-c7etv_zstg5llCXyDYhjFitL5-yvWwpjZv05Rz9YLnpg/exec";
+let current=0,selected="P1",gantt=Array(10).fill(""),events=[],started=new Date().toISOString();
+const steps=[...document.querySelectorAll(".step")],progress=document.getElementById("progress");
+for(let i=0;i<7;i++){const x=document.createElement("div");x.className="bar"+(i===0?" on":"");progress.appendChild(x)}
+function log(type,data={}){events.push({type,at:new Date().toISOString(),...data})}
+function show(n){steps.forEach((x,i)=>x.classList.toggle("hidden",i!==n));current=n;[...progress.children].forEach((x,i)=>x.classList.toggle("on",i<=Math.min(n,6)));scrollTo({top:0,behavior:"smooth"})}
+function v(id){return document.getElementById(id).value.trim()}
+function rv(name){const x=document.querySelector('input[name="'+name+'"]:checked');return x?x.value:""}
+function sectionValid(n){
+ if(n===0)return v("nombre").length>=5&&v("control").length>=5&&v("grupo").length>0;
+ if(n===1)return rv("quantum")&&v("cola")&&v("prediccion").length>=8;
+ if(n===2)return gantt.every(Boolean);
+ if(n===3)return v("stat")&&v("stopcont").length>=8;
+ if(n===4)return document.getElementById("ssh").checked&&v("rafagas").length>=8&&v("senales").length>=8&&rv("controlRafaga")&&v("modelo").length>=8;
+ if(n===5)return v("postcola").length>=8&&v("coincide")&&v("reconstruccion").length>=8;
+ return true
+}
+document.querySelectorAll(".next").forEach(b=>b.onclick=()=>{if(!sectionValid(current)){alert("Completa todas las respuestas de esta sección antes de avanzar.");return}log("section_complete",{section:current});show(current+1)});
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{selected=b.dataset.proc;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b))});
+const grid=document.getElementById("gantt");
+for(let i=0;i<10;i++){const b=document.createElement("button");b.type="button";b.className="slot";b.innerHTML="<small>Turno "+(i+1)+"</small>—";b.onclick=()=>{gantt[i]=selected;b.innerHTML="<small>Turno "+(i+1)+"</small>"+selected;log("gantt_choice",{slot:i+1,process:selected})};grid.appendChild(b)}
+function indicators(){
+ const expected=["P1","P2","P3","P4","P1","P2","P4","P1","P4","P1"];
+ let consecutive=0;for(let i=1;i<10;i++)if(gantt[i]===gantt[i-1])consecutive++;
+ return {
+  conceptual_initial:{quantum_as_maximum:rv("quantum")==="maximo",reinsertion_after_quantum:v("cola")==="final"},
+  gantt:{sequence:gantt,exact_slots:gantt.filter((x,i)=>x===expected[i]).length,consecutive_same_process:consecutive,p3_reappears_after_expected_completion:gantt.slice(3).includes("P3")},
+  linux_observation:{reported_stopped_state:v("stat"),stop_cont_explanation:v("stopcont")},
+  code_reading:{burst_explanation:v("rafagas"),signals_explanation:v("senales"),burst_control_answer:rv("controlRafaga"),controller_tracks_burst:rv("controlRafaga")==="controlador",model_explanation:v("modelo")},
+  reconstruction:{post_queue_explanation:v("postcola"),prediction_match:v("coincide"),revision:v("reconstruccion")},
+  transfer:{first_predicted:v("primero"),longest_predicted:v("largo"),observation:v("transferobs"),rule_explanation:v("transferregla")}
+ }}
+function payload(){return {schema:"SO1_C2_PROCESS_SCHEDULING_V1",student:{name:v("nombre"),control:v("control"),group:v("grupo")},started_at:started,finished_at:new Date().toISOString(),ssh_confirmed:document.getElementById("ssh").checked,initial_prediction:v("prediccion"),indicators:indicators(),interaction_trace:events}}
+async function send(){
+ const status=document.getElementById("status"),retry=document.getElementById("retry"),cert=document.getElementById("certificate");
+ status.className="status";status.textContent="Enviando información y esperando confirmación del registro…";retry.classList.add("hidden");cert.classList.add("hidden");
+ try{
+  const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload())});
+  const d=await r.json();if(!d.success||!d.registered)throw new Error(d.message||"Registro no confirmado");
+  status.className="status ok";status.textContent="✓ Registro recibido y confirmado correctamente.";
+  document.getElementById("certName").textContent=v("nombre");
+  document.getElementById("certControl").textContent="No. de control: "+v("control");
+  document.getElementById("certFolio").textContent="Folio: "+d.folio;
+  document.getElementById("certDate").textContent="Registro: "+new Date().toLocaleString("es-MX");
+  cert.classList.remove("hidden");
+ }catch(e){status.className="status bad";status.textContent="No fue posible confirmar el registro. No cierres esta página. Verifica Internet y vuelve a intentarlo.";retry.classList.remove("hidden")}
+}
+document.getElementById("finish").onclick=()=>{if(!v("primero")||!v("largo")||v("transferobs").length<8||v("transferregla").length<8){alert("Completa todas las respuestas antes de finalizar.");return}log("practice_finished");show(7);send()}
+document.getElementById("retryBtn").onclick=send;log("practice_started");
+</script>
+</body></html>
